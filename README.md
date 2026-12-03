@@ -28,7 +28,7 @@ and GitHub resources, defined as code, tested before deployment, and verified af
 | [`infra/activity-log.bicep`](infra/activity-log.bicep) | Subscription Activity Log → Log Analytics |
 | [`scripts/`](scripts) | `00` prereqs → `01` deploy → `02` verify → `03` policy → `04` evidence → `05` OIDC → `99` teardown |
 | [`queries/`](queries) | KQL hunts (secret reads, denials, new-IP reads, RBAC changes, log tampering) + [`graph/`](queries/graph) Microsoft Graph identity-evidence queries |
-| [`tests/`](tests) | 31 tests on the compiled template, repo hygiene and GRC traceability |
+| [`tests/`](tests) | 43 tests on the compiled template, repo hygiene, GRC traceability and the app's SSRF guard ([EVD-002](evidence/2026-10-28/EVD-002-pytest.txt)) |
 | [`.github/workflows/`](.github/workflows) | CI (build, lint, tests, Checkov, Gitleaks) and OIDC deploy |
 | [`COMMANDS.md`](COMMANDS.md) | **Every command**, raw, with the why — plus break-it drills |
 | [`docs/lab-journal.md`](docs/lab-journal.md) | Handwritten-style build notes: decisions, gotchas, findings |
@@ -59,7 +59,7 @@ Local checks without Azure: `az bicep build --file infra/main.bicep && pytest -v
 | Layer | Check | Where |
 |---|---|---|
 | Before deploy | Bicep lint with security rules as errors | CI `bicep` job |
-| Before deploy | 31 pytest tests on the **compiled ARM** (scope, firewall, purge protection, no public IP …) | CI `tests` job |
+| Before deploy | 43 pytest tests, led by checks on the **compiled ARM** (scope, firewall, purge protection, no public IP …) | CI `tests` job |
 | Before deploy | Checkov IaC scan (20 pass, 4 risk-accepted skips with written justification) | CI `checkov` job → Security tab |
 | Before deploy | Gitleaks over full git history | CI `secrets` job |
 | After deploy | Control-plane checks C1–C5 (role count/scope, vault config, logging) | `scripts/02-verify.sh` |
@@ -81,7 +81,7 @@ Local checks without Azure: `az bicep build --file infra/main.bicep && pytest -v
 ## Status
 
 - [x] Design, threat model, control mapping
-- [x] Static validation: build, lint, 31 tests, Checkov, mutation check
+- [x] Static validation: build, lint, 43 tests, Checkov, mutation check
 - [x] Scripts for deploy, verify, policy, evidence, OIDC, teardown
 - [x] Azure execution — baseline deployed, 19/19 control-plane checks (2026-10-28)
 - [x] Hybrid workload — VirtualBox server, Azure Arc identity, app live, secret hash verified
