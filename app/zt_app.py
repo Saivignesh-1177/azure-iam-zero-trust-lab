@@ -93,8 +93,9 @@ def ssrf_reject_reason(url: str) -> str:
         return "unresolvable host"
     for info in infos:                                          # check what the name RESOLVES to
         ip = ipaddress.ip_address(info[4][0])
-        if ip.is_loopback or ip.is_private or ip.is_link_local or ip.is_reserved or ip.is_multicast:
-            return f"destination {ip} is internal"              # kills localhost:40342, 169.254.169.254, 10/8 ...
+        # not is_global also covers 100.64.0.0/10 (RFC 6598 shared address space), which is_private misses
+        if not ip.is_global or ip.is_loopback or ip.is_private or ip.is_link_local or ip.is_reserved or ip.is_multicast:
+            return f"destination {ip} is internal"              # kills localhost:40342, 169.254.169.254, 10/8, 100.64/10 ...
     return ""
 
 

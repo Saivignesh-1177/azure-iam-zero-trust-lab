@@ -26,3 +26,16 @@ def test_internal_or_non_http_targets_are_rejected(url):
 
 def test_public_ip_literal_is_allowed():
     assert zt_app.ssrf_reject_reason("https://93.184.215.14/") == ""
+
+
+@pytest.mark.parametrize("url", [
+    "http://100.64.0.1/",                                     # RFC 6598 shared address space (carrier-grade NAT), first host
+    "http://100.127.255.254:40342/",                          # ... and last host: still not the public internet
+])
+def test_shared_address_space_is_rejected(url):
+    assert zt_app.ssrf_reject_reason(url), f"should be blocked: {url}"
+
+
+def test_public_neighbours_of_shared_space_are_allowed():
+    assert zt_app.ssrf_reject_reason("http://100.63.255.254/") == ""
+    assert zt_app.ssrf_reject_reason("http://100.128.0.1/") == ""
