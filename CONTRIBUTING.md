@@ -14,8 +14,8 @@ python scripts/ssrf_guard_demo.py
 python -m pytest -q
 ```
 
-Measured on 2026-12-07 from a fresh clone on Windows with Python 3.13: 1 min 37 s from `git clone` to
-`46 passed`, most of it `pip install` and the Bicep compile. Without the Bicep compiler (`az bicep install`
+Measured on 2026-12-07 from a fresh clone on Windows with Python 3.13: 1 min 37 s and 1 min 53 s on two
+runs from `git clone` to `46 passed`, most of it venv creation and `pip install`. Without the Bicep compiler (`az bicep install`
 or a standalone `bicep`), the tests that read the compiled ARM template are skipped, not failed.
 
 CI also runs `az bicep lint`, Checkov on the compiled template and Gitleaks over the full history. To run

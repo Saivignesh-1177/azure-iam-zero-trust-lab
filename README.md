@@ -22,9 +22,11 @@ and GitHub resources, defined as code, tested before deployment, and verified af
 | **Frameworks** | NIST SP 800-53 Rev 5 (29 controls) · NIST CSF 2.0 · NIST SP 800-207 · OWASP Top 10 / CI/CD Top 10 / ASVS · CIS Azure · MITRE ATT&CK · MCSB |
 | **Cost** | ≈ $0 (see [architecture.md](architecture.md#cost-summary)) |
 
-## Quickstart (offline, about 60 seconds, no Azure account)
+## Quickstart (offline, no Azure account)
 
-Needs Python 3.10+ and git. The Bicep compiler is optional: with it, the template tests run against the
+Needs Python 3.10+ and git. Measured from a fresh clone on 2026-12-07 (Windows): about 2 minutes end to
+end, of which the tests take about 15 s and the SSRF demo about 5 s; the rest is creating the venv and
+`pip install`. The Bicep compiler is optional: with it, the template tests run against the
 compiled ARM JSON; without it, those tests are skipped and the rest still run.
 
 ```bash
@@ -97,7 +99,7 @@ redacted and listed in `SHA256SUMS.txt`), plus a local rerun of the offline chec
 | GitHub OIDC deploy | 0 client secrets, ABAC-constrained, reviewer-approved, public log leak-free | 2026-10-28 | [EVD-010](evidence/2026-10-28) |
 | `python -m pytest -q` (local rerun, Windows, Bicep 0.48.1) | 46 passed in 15 to 27 s across runs | 2026-12-07 | `docs/demo/demo.svg` |
 | `python scripts/ssrf_guard_demo.py` (local rerun) | 8/8 payloads refused, about 5 s | 2026-12-07 | `docs/demo/demo.svg` |
-| Clean clone to green tests, fresh venv | 1 min 37 s wall time, most of it `pip install` and the Bicep compile | 2026-12-07 | see [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Clean clone to green tests, fresh venv, README commands verbatim | 1 min 37 s and 1 min 53 s on two runs, most of it venv creation and `pip install` | 2026-12-07 | see [CONTRIBUTING.md](CONTRIBUTING.md) |
 
 The evidence run recorded 43 tests (EVD-002); three SSRF tests for the RFC 6598 range were added after it.
 
