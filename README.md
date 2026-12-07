@@ -97,7 +97,7 @@ redacted and listed in `SHA256SUMS.txt`), plus a local rerun of the offline chec
 | Checkov on the compiled ARM | 20 passed, 4 skipped with written justification | 2026-10-28 | [EVD-003](evidence/2026-10-28/EVD-003-iac-and-secret-scan.txt), [.checkov.yaml](.checkov.yaml) |
 | Azure Policy | 7 Key Vault policies compliant; 2 expected non-compliant (RISK-01 private link, RISK-09 update check) | 2026-10-28 | [EVD-008](evidence/2026-10-28/EVD-008-policy-states.txt) |
 | GitHub OIDC deploy | 0 client secrets, ABAC-constrained, reviewer-approved, public log leak-free | 2026-10-28 | [EVD-010](evidence/2026-10-28) |
-| `python -m pytest -q` (local rerun, Windows, Bicep 0.48.1) | 46 passed in 15 to 27 s across runs | 2026-12-07 | `docs/demo/demo.svg` |
+| `python -m pytest -q` (local rerun, Windows, Bicep 0.48.1) | 46 passed in 11 to 27 s across runs | 2026-12-07 | `docs/demo/demo.svg` |
 | `python scripts/ssrf_guard_demo.py` (local rerun) | 8/8 payloads refused, about 5 s | 2026-12-07 | `docs/demo/demo.svg` |
 | Clean clone to green tests, fresh venv, README commands verbatim | 1 min 37 s and 1 min 53 s on two runs, most of it venv creation and `pip install` | 2026-12-07 | see [CONTRIBUTING.md](CONTRIBUTING.md) |
 

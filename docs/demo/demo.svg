@@ -14,10 +14,10 @@
 <text x="16" y="44" clip-path="url(#c0)"><tspan fill="#0063b1">$ </tspan><tspan fill="#ffffff">az bicep build -f infra/main.bicep --outdir compiled &amp;&amp; echo BUILD OK</tspan></text>
 <text x="16" y="63" fill="#5aa9e6" opacity="0">BUILD OK<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.19992;1" calcMode="discrete" dur="13.83s" repeatCount="indefinite"/></text>
 <text x="16" y="82" clip-path="url(#c2)"><tspan fill="#0063b1">$ </tspan><tspan fill="#ffffff">python -m pytest -q</tspan></text>
-<text x="16" y="101" fill="#6e6e6e" opacity="0">[... 1 more lines, see full output in the repo ...]<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.34329;1" calcMode="discrete" dur="13.83s" repeatCount="indefinite"/></text>
-<text x="16" y="120" fill="#5aa9e6" opacity="0">46 passed in 14.74s<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.34570;1" calcMode="discrete" dur="13.83s" repeatCount="indefinite"/></text>
+<text x="16" y="101" fill="#6e6e6e" opacity="0">[... 1 more lines, run the command to see all ...]<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.34329;1" calcMode="discrete" dur="13.83s" repeatCount="indefinite"/></text>
+<text x="16" y="120" fill="#5aa9e6" opacity="0">46 passed in 11.11s<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.34570;1" calcMode="discrete" dur="13.83s" repeatCount="indefinite"/></text>
 <text x="16" y="139" clip-path="url(#c5)"><tspan fill="#0063b1">$ </tspan><tspan fill="#ffffff">python scripts/ssrf_guard_demo.py</tspan></text>
-<text x="16" y="158" fill="#d0d0d0" opacity="0">zt-app, guarded mode (ZT_VULN_SSRF=2), on http://127.0.0.1:34186<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.51569;1" calcMode="discrete" dur="13.83s" repeatCount="indefinite"/></text>
+<text x="16" y="158" fill="#d0d0d0" opacity="0">zt-app, guarded mode (ZT_VULN_SSRF=2), on http://127.0.0.1:12174<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.51569;1" calcMode="discrete" dur="13.83s" repeatCount="indefinite"/></text>
 <text x="16" y="177" fill="#5aa9e6" opacity="0">BLOCKED 400 file:///var/opt/azcmagent/tokens/x.key<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.51810;1" calcMode="discrete" dur="13.83s" repeatCount="indefinite"/></text>
 <text x="16" y="196" fill="#d0d0d0" opacity="0">            scheme 'file' not allowed<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.52051;1" calcMode="discrete" dur="13.83s" repeatCount="indefinite"/></text>
 <text x="16" y="215" fill="#5aa9e6" opacity="0">BLOCKED 400 http://localhost:40342/metadata/identity/oauth2/token<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.52292;1" calcMode="discrete" dur="13.83s" repeatCount="indefinite"/></text>
