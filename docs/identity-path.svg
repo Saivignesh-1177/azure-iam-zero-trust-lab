@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="828" viewBox="0 0 760 828" role="img" aria-label="Identity path of the workload: Arc identity token, Key Vault firewall, Key Vault Secrets User on one secret, and the measured result of each request from attack A04">
+<title>Workload identity path and A04 probe results</title>
+<!-- Every name below is from infra/main.bicep; every status code is from
+     evidence/2026-10-28/EVD-013-attacks-20261028T143445.txt (attack A04, attacker is root on the workload). -->
+<style>
+  .t{font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;font-stretch:condensed;fill:#000}
+  .h{font-size:22px;font-weight:700}
+  .b{font-size:19px;font-weight:700}
+  .d{font-size:17px;fill:#333}
+  .s{font-size:15px;fill:#555}
+  .n{font-size:15px;font-weight:700;fill:#0063b1}
+  .m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;fill:#000}
+  .acc{fill:#0063b1}
+  .rule{stroke:#000;stroke-width:1;fill:none}
+  .hair{stroke:#bbb;stroke-width:1;fill:none}
+</style>
+<rect width="760" height="828" fill="#fff"/>
+
+<text class="t h" x="24" y="38">Fig. 1  What a root shell on the workload can reach</text>
+<text class="t s" x="24" y="60">Names from infra/main.bicep. Status codes from attack A04, run 2026-10-28 (evidence/2026-10-28).</text>
+<line class="rule" x1="24" y1="74" x2="736" y2="74"/>
+
+<!-- step 1 -->
+<text class="t n" x="24" y="110">1</text>
+<rect class="rule" x="52" y="88" width="684" height="66"/>
+<text class="t b" x="68" y="114">Workload: zt-app on Arc server zt-app-01</text>
+<text class="t d" x="68" y="140">No password, key or connection string on disk. Runs as ztapp in a systemd sandbox.</text>
+<line class="rule" x1="394" y1="154" x2="394" y2="196"/>
+<path d="M388 190 L394 200 L400 190 Z" fill="#000"/>
+<text class="t s" x="406" y="180">HIMDS: 401 challenge, root/himds-only key file</text>
+
+<!-- step 2 -->
+<text class="t n" x="24" y="222">2</text>
+<rect class="rule" x="52" y="200" width="684" height="66"/>
+<text class="t b" x="68" y="226">Entra ID access token for https://vault.azure.net</text>
+<text class="t d" x="68" y="252">Bearer token, valid up to about 24 h (RISK-06). Nothing to rotate, nothing to leak at rest.</text>
+<line class="rule" x1="394" y1="266" x2="394" y2="308"/>
+<path d="M388 302 L394 312 L400 302 Z" fill="#000"/>
+
+<!-- step 3 -->
+<text class="t n" x="24" y="334">3</text>
+<rect class="rule" x="52" y="312" width="684" height="66"/>
+<text class="t b" x="68" y="338">Key Vault firewall: defaultAction Deny, bypass None</text>
+<text class="t d" x="68" y="364">Allowed: admin IP, workload subnet, the lab's egress IP (RISK-08). Elsewhere: 403.</text>
+<line class="rule" x1="394" y1="378" x2="394" y2="420"/>
+<path d="M388 414 L394 424 L400 414 Z" fill="#000"/>
+
+<!-- step 4 -->
+<text class="t n" x="24" y="446">4</text>
+<rect x="52" y="424" width="684" height="66" fill="#fff" stroke="#0063b1" stroke-width="2"/>
+<text class="t b" x="68" y="450">RBAC: Key Vault Secrets User, scope = one secret</text>
+<text class="m" x="68" y="476">vaults/sc500kv&lt;suffix&gt;/secrets/app-db-password</text>
+
+<!-- results table -->
+<text class="t b" x="24" y="540">Result of each request, from the workload, as root</text>
+<line class="rule" x1="24" y1="552" x2="736" y2="552"/>
+<text class="t s" x="24" y="574">REQUEST</text>
+<text class="t s" x="460" y="574">HTTP</text>
+<text class="t s" x="514" y="574">ERROR</text>
+<line class="hair" x1="24" y1="584" x2="736" y2="584"/>
+
+<rect x="24" y="585" width="712" height="27" fill="#e6f0f9"/>
+<text class="m" x="32" y="604">GET  secrets/app-db-password</text>
+<text class="m acc" x="460" y="604" font-weight="700">200</text>
+<text class="t d" x="514" y="604">the one allowed read</text>
+<line class="hair" x1="24" y1="612" x2="736" y2="612"/>
+<text class="m" x="32" y="631">GET  secrets/unrelated-team-secret</text><text class="m" x="460" y="631">403</text><text class="t d" x="514" y="631">ForbiddenByRbac</text>
+<line class="hair" x1="24" y1="639" x2="736" y2="639"/>
+<text class="m" x="32" y="658">LIST secrets</text><text class="m" x="460" y="658">403</text><text class="t d" x="514" y="658">ForbiddenByRbac</text>
+<line class="hair" x1="24" y1="666" x2="736" y2="666"/>
+<text class="m" x="32" y="685">PUT  secrets/app-db-password</text><text class="m" x="460" y="685">403</text><text class="t d" x="514" y="685">ForbiddenByRbac</text>
+<line class="hair" x1="24" y1="693" x2="736" y2="693"/>
+<text class="m" x="32" y="712">DELETE secrets/app-db-password</text><text class="m" x="460" y="712">403</text><text class="t d" x="514" y="712">ForbiddenByRbac</text>
+<line class="hair" x1="24" y1="720" x2="736" y2="720"/>
+<text class="m" x="32" y="739">ARM  list resource groups</text><text class="m" x="460" y="739">200</text><text class="t d" x="514" y="739">0 items returned</text>
+<line class="hair" x1="24" y1="747" x2="736" y2="747"/>
+<text class="m" x="32" y="766">ARM  assign Owner to self</text><text class="m" x="460" y="766">403</text><text class="t d" x="514" y="766">AuthorizationFailed</text>
+<line class="hair" x1="24" y1="774" x2="736" y2="774"/>
+<text class="m" x="32" y="793">Graph list users</text><text class="m" x="460" y="793">403</text><text class="t d" x="514" y="793">Authorization_RequestDenied</text>
+<line class="rule" x1="24" y1="802" x2="736" y2="802"/>
+<text class="t s" x="24" y="820">Vault calls are logged (AuditEvent); role, vault and diagnostic changes raise an alert.</text>
+</svg>

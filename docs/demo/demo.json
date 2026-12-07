@@ -1,0 +1,12 @@
+{
+  "title": "azure-iam-zero-trust-lab / offline checks, no Azure login",
+  "out": "docs/demo/demo.svg",
+  "width_cols": 82,
+  "accent": "#0063b1",
+  "colours": {"#5aa9e6": "^BLOCKED|refused before|^BUILD OK|passed in", "red": "^FETCHED"},
+  "steps": [
+    {"cmd": "az bicep build -f infra/main.bicep --outdir compiled && echo BUILD OK", "max_lines": 2, "expect_exit": 0},
+    {"cmd": "python -m pytest -q", "max_lines": 1, "keep": "tail", "expect_exit": 0},
+    {"cmd": "python scripts/ssrf_guard_demo.py", "max_lines": 20, "expect_exit": 0}
+  ]
+}

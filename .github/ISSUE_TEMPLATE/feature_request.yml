@@ -1,0 +1,33 @@
+name: Feature or improvement
+description: A new control, test, query, attack scenario or doc change.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What gap does this close?
+      description: The threat, control or question that the lab does not answer today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you add or change?
+      description: Files you expect to touch (infra/, tests/, queries/, attacks/, docs) and how it would be checked.
+    validations:
+      required: true
+  - type: input
+    id: controls
+    attributes:
+      label: Related controls or threats
+      placeholder: e.g. AC-6, SC-7, T03, RISK-01
+  - type: dropdown
+    id: cost
+    attributes:
+      label: Does it need paid Azure resources?
+      options:
+        - "No"
+        - "Yes (say which in the proposal)"
+        - "Not sure"
+    validations:
+      required: true
