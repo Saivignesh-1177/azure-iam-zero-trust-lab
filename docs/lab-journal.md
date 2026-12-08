@@ -148,7 +148,7 @@ identity. Same zero-trust design, now hybrid. And it's free.
   `$5 budget` with email alerts (`00-prereqs.sh`). The "free VM for 12 months" deal does *not* apply.
 - Another resource group in the subscription already had spend this month → note to self: audit what else is running.
 
-### Azure baseline: 14 resources, 19/19 checks on the first run ✅
+### Azure baseline: 14 resources, 17/17 checks on the first run ✅
 
 What-if listed exactly 14 creates, deploy succeeded, `02-verify.sh` C1–C5 all PASS:
 1 role / 1 secret scope, no privileged roles, RBAC mode, purge protection, firewall Deny + no bypass,
