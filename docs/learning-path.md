@@ -156,7 +156,7 @@ Suggested pace: 1 module per 2–3 days, ~4 weeks total.
   RBAC, default-deny Key Vault firewall), verified with 1 permitted and 7 denied in-workload probes.
 - Built secretless CI/CD with GitHub OIDC federation and an ABAC-constrained RBAC delegation that
   prevents pipeline privilege escalation.
-- Mapped 29 NIST SP 800-53 Rev 5 controls with automated traceability tests linking 15 STRIDE threats
+- Mapped 31 NIST SP 800-53 Rev 5 controls with automated traceability tests linking 18 STRIDE threats
   to controls and hashed, redacted evidence; crosswalked to NIST CSF 2.0, OWASP, CIS and MITRE ATT&CK.
 - Shift-left IaC security: Bicep lint rules as errors, 31 tests on compiled ARM with mutation checks,
   Checkov (SARIF to GitHub code scanning) and Gitleaks in CI.
