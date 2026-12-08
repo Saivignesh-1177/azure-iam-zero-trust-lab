@@ -3,8 +3,9 @@
 ## The one-sentence version
 
 The application has **no password to steal**: it proves who it is with an Azure managed identity,
-can read **exactly one secret**, can only reach that secret **from its own subnet**, and every read,
-every denial and every permission change is **logged and alerted** — all on free-tier resources.
+can read **exactly one secret**, can only reach that secret **from an allow-listed network** (its own
+subnet for the Azure VM, one IP rule for the Arc server in the recorded run), every read and denial is
+**logged**, and role, vault and diagnostic-setting changes are **alerted**. All on free-tier resources.
 
 ## Diagram
 

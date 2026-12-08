@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/header.png" width="100%" alt="azure-iam-zero-trust-lab: A workload with no credential to steal that can read exactly one Key Vault secret. 19 / 19 control-plane checks; 8 / 8 SSRF targets blocked; 46 offline tests">
+  <img src="docs/header.png" width="100%" alt="azure-iam-zero-trust-lab: A workload with no credential to steal that can read exactly one Key Vault secret. 17 / 17 control-plane checks; 8 / 8 SSRF targets blocked; 46 offline tests">
 </p>
 
-**A Bicep-defined Azure lab where a workload has no credential to steal, can read exactly one Key Vault secret, and every read, denial and role change is logged and alerted.** Attacked for real: 19/19 control-plane checks pass, 8/8 SSRF targets blocked after the fix, 46 offline tests pass.
+**A Bicep-defined Azure lab where a workload has no credential to steal, can read exactly one Key Vault secret, every read and denial is logged, and role, vault and logging changes raise an alert.** Attacked for real: 17/17 control-plane checks pass, 8/8 SSRF targets blocked after the fix, 46 offline tests pass.
 
 [![CI](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/Saivignesh-1177/azure-iam-zero-trust-lab)](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/releases) [![license](https://img.shields.io/github/license/Saivignesh-1177/azure-iam-zero-trust-lab)](LICENSE)
 
@@ -13,13 +13,14 @@ runs on. What can they steal?
 
 **What this lab proves:** no reusable credential exists anywhere; the workload's identity can read
 **exactly one secret** and nothing else; that secret is reachable **only from an allow-listed network**;
-and every read, denial and permission change is **logged and alerted**. It is built only on free Azure
+every read and denial is **logged**, and role, vault and diagnostic-setting changes are **alerted**
+(five control-plane operations, see `watchedOperations` in `infra/main.bicep`). It is built only on free Azure
 and GitHub resources, defined as code, tested before deployment, and verified after it.
 
 | | |
 |---|---|
 | **Skills** | Azure RBAC & ABAC conditions · managed identities · Azure Arc · Key Vault · network isolation · Bicep IaC · Azure Policy · Defender CSPM · KQL detection · GitHub OIDC (secretless CI/CD) · threat modeling · GRC traceability |
-| **Frameworks** | NIST SP 800-53 Rev 5 (29 controls) · NIST CSF 2.0 · NIST SP 800-207 · OWASP Top 10 / CI/CD Top 10 / ASVS · CIS Azure · MITRE ATT&CK · MCSB |
+| **Frameworks** | NIST SP 800-53 Rev 5 (31 controls) · NIST CSF 2.0 · NIST SP 800-207 · OWASP Top 10 / CI/CD Top 10 / ASVS · CIS Azure · MITRE ATT&CK · MCSB |
 | **Cost** | ≈ $0 (see [architecture.md](architecture.md#cost-summary)) |
 
 ## Quickstart (offline, no Azure account)
@@ -91,11 +92,11 @@ redacted and listed in `SHA256SUMS.txt`), plus a local rerun of the offline chec
 
 | What was measured | Result | Date | Evidence |
 |---|---|---|---|
-| Control-plane checks C1 to C5 (role count and scope, vault config, expiry, logging) | 19/19 PASS | 2026-10-28 | [EVD-007](evidence/2026-10-28/EVD-007-verify-run.txt) |
-| Workload role assignments | 1 role (Key Vault Secrets User), scoped to 1 secret | 2026-10-28 | [EVD-004](evidence/2026-10-28/EVD-004-workload-role-assignments.json) |
+| Control-plane checks C1 to C5 (role count and scope, vault config, expiry, logging) | 17/17 PASS | 2026-10-28 | [EVD-007](evidence/2026-10-28/EVD-007-verify-run.txt) |
+| Role assignments of the user-assigned workload identity (the Arc server's identity gets the same role from `arcSecretReader` in `infra/main.bicep`; its reach is shown by the probes in EVD-013b) | 1 role (Key Vault Secrets User), scoped to 1 secret | 2026-10-28 | [EVD-004](evidence/2026-10-28/EVD-004-workload-role-assignments.json) |
 | Attacks A01 to A07 against the Arc server | Controls held, 2 findings: F-005 (SSRF reads the Arc key file via `file://`) fixed and re-tested; RISK-08 (home NAT shares the allow-listed IP) accepted | 2026-10-28 | [EVD-013](evidence/2026-10-28) transcripts |
 | A08 re-test of F-005 after the fix | 8/8 internal targets blocked, external URL still works | 2026-10-28 | [EVD-013 (144241)](evidence/2026-10-28/EVD-013-attacks-20261028T144241.txt) |
-| Checkov on the compiled ARM | 20 passed, 4 skipped with written justification | 2026-10-28 | [EVD-003](evidence/2026-10-28/EVD-003-iac-and-secret-scan.txt), [.checkov.yaml](.checkov.yaml) |
+| Checkov on the compiled ARM | 20 passed, 0 failed; 4 checks are excluded in `.checkov.yaml`, each with a written justification | 2026-10-28 | [EVD-003](evidence/2026-10-28/EVD-003-iac-and-secret-scan.txt), [.checkov.yaml](.checkov.yaml) |
 | Azure Policy | 7 Key Vault policies compliant; 2 expected non-compliant (RISK-01 private link, RISK-09 update check) | 2026-10-28 | [EVD-008](evidence/2026-10-28/EVD-008-policy-states.txt) |
 | GitHub OIDC deploy | 0 client secrets, ABAC-constrained, reviewer-approved, public log leak-free | 2026-10-28 | [EVD-010](evidence/2026-10-28) |
 | `python -m pytest -q` (local rerun, Windows, Bicep 0.48.1) | 46 passed in 11 to 27 s across runs | 2026-12-07 | `docs/demo/demo.svg` |
@@ -152,13 +153,24 @@ The full risk register is in [threat-model.md](threat-model.md#6-residual-risk-r
 - RISK-09: Azure Policy cannot see inside the Arc server without paid Guest Configuration.
 - EVD-007 C7/C8 (probes from inside an Azure VM) were not run; the workload was the Arc server instead
   (EVD-013b).
+- The "one secret only" claim is about the workload identity, not the pipeline identity. The pipeline
+  service principal from `scripts/05-oidc-github.sh` holds Contributor on the resource group and a
+  conditioned Role Based Access Control Administrator. The ABAC condition limits which role it can
+  assign (Key Vault Secrets User), not who receives it or at what scope. A stolen pipeline token could
+  grant that role on the whole vault to any principal, itself included, and Contributor can change the
+  vault's network rules. What stands in the way is the federated credential (subject pinned to the
+  `lab` environment), the required reviewer and the role-assignment alert. I did not record a negative
+  test for this path.
+- Alerts cover five control-plane operations (role assignment write and delete, vault write and delete,
+  diagnostic-setting delete). Secret reads and denials are logged to Log Analytics and found with the
+  KQL hunts in `queries/`; nothing alerts on them.
 
 ## What's in here
 
 | Path | What it is |
 |---|---|
 | [`architecture.md`](architecture.md) | Diagram, components, identity design, ADRs, cost |
-| [`threat-model.md`](threat-model.md) | DFD + trust boundaries, STRIDE (T01 to T15), ATT&CK, attack tree, residual risks |
+| [`threat-model.md`](threat-model.md) | DFD + trust boundaries, STRIDE (T01 to T18), ATT&CK, attack tree, residual risks |
 | [`controls/control-mapping.csv`](controls/control-mapping.csv) | NIST 800-53 control → implementation → test → evidence → threat |
 | [`controls/framework-crosswalk.md`](controls/framework-crosswalk.md) | Same controls mapped to CSF 2.0, 800-207, OWASP, CIS, ATT&CK, MCSB |
 | [`infra/main.bicep`](infra/main.bicep) | Identity, Key Vault, secrets, scoped RBAC, logging, alerts, optional VM |
@@ -198,7 +210,7 @@ DEPLOY_WORKLOAD=true ALERT_EMAIL=you@example.com ./scripts/01-deploy.sh   # depl
 |---|---|---|
 | Before deploy | Bicep lint with security rules as errors | CI `bicep` job |
 | Before deploy | 46 pytest tests, led by checks on the **compiled ARM** (scope, firewall, purge protection, no public IP, ...) | CI `tests` job |
-| Before deploy | Checkov IaC scan (20 pass, 4 risk-accepted skips with written justification) | CI `checkov` job → Security tab |
+| Before deploy | Checkov IaC scan (20 pass, 4 checks excluded as accepted risks with written justification) | CI `checkov` job → Security tab |
 | Before deploy | Gitleaks over full git history | CI `secrets` job |
 | After deploy | Control-plane checks C1 to C5 (role count/scope, vault config, logging) | `scripts/02-verify.sh` |
 | After deploy | **From inside the workload:** 1 allowed action, 7 denied | `scripts/vm/probe.sh` |
@@ -212,7 +224,7 @@ DEPLOY_WORKLOAD=true ALERT_EMAIL=you@example.com ./scripts/01-deploy.sh   # depl
 > secret to prove the boundary with a 403. The vault is default-deny on the network, so even a stolen
 > token is useless from outside the allow-list. CI/CD uses GitHub OIDC with zero stored secrets, and the
 > pipeline can only grant that one role because of an ABAC condition. I threat-modeled it with STRIDE,
-> mapped 29 NIST 800-53 controls with traceability tests that fail the build if a threat loses its
+> mapped 31 NIST 800-53 controls with traceability tests that fail the build if a threat loses its
 > control, and kept only real, redacted, hashed evidence. The residual risks (no Private Endpoint,
 > no PIM) are documented with the compensating controls and the paid upgrade path."
 
@@ -221,10 +233,10 @@ DEPLOY_WORKLOAD=true ALERT_EMAIL=you@example.com ./scripts/01-deploy.sh   # depl
 - [x] Design, threat model, control mapping
 - [x] Static validation: build, lint, tests, Checkov, mutation check
 - [x] Scripts for deploy, verify, policy, evidence, OIDC, teardown
-- [x] Azure execution: baseline deployed, 19/19 control-plane checks (2026-10-28)
+- [x] Azure execution: baseline deployed, 17/17 control-plane checks (2026-10-28)
 - [x] Hybrid workload: VirtualBox server, Azure Arc identity, app live, secret hash verified
 - [x] Attack scenarios A01 to A08 run; 2 findings (F-005 fixed + re-tested, RISK-08 accepted)
-- [x] Real evidence captured: `evidence/2026-10-28/` (26 files, SHA-256 verified)
+- [x] Real evidence captured: `evidence/2026-10-28/` (32 files plus `SHA256SUMS.txt`)
 - [x] Azure Policy + security benchmark report (EVD-008/012)
 - [x] GitHub OIDC deploy run: secretless, reviewer-approved, public log leak-free (EVD-010)
 - [x] MFA enforcement verified by behaviour (EVD-011); portal screenshot optional
