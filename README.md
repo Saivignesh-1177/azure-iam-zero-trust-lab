@@ -1,10 +1,10 @@
-# Azure IAM Zero Trust Lab
+<p align="center">
+  <img src="docs/header.png" width="100%" alt="azure-iam-zero-trust-lab: A workload with no credential to steal that can read exactly one Key Vault secret. 19 / 19 control-plane checks; 8 / 8 SSRF targets blocked; 46 offline tests">
+</p>
 
-A Bicep-defined Azure lab where a workload has no credential to steal, can read exactly one Key Vault secret, and every read, denial and role change is logged and alerted; tested offline in CI and attacked for real.
+**A Bicep-defined Azure lab where a workload has no credential to steal, can read exactly one Key Vault secret, and every read, denial and role change is logged and alerted.** Attacked for real: 19/19 control-plane checks pass, 8/8 SSRF targets blocked after the fix, 46 offline tests pass.
 
-[![ci](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/Saivignesh-1177/azure-iam-zero-trust-lab)](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/releases)
-[![license](https://img.shields.io/github/license/Saivignesh-1177/azure-iam-zero-trust-lab)](LICENSE)
+[![CI](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/Saivignesh-1177/azure-iam-zero-trust-lab)](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/releases) [![license](https://img.shields.io/github/license/Saivignesh-1177/azure-iam-zero-trust-lab)](LICENSE)
 
 ![Figure: the workload's identity path (Arc identity token, Key Vault firewall, Key Vault Secrets User on one secret) and the status code of each request a root shell on the workload made in attack A04](docs/identity-path.svg)
 
@@ -56,6 +56,7 @@ quickstart talks to Azure.
 ## Architecture
 
 ```mermaid
+%%{init: {'theme':'neutral'}}%%
 flowchart LR
   subgraph onprem["On-prem: VirtualBox, host-only 192.168.56.0/24"]
     app["zt-app (systemd sandbox)<br/>stdlib Python, no stored secret"]
