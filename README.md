@@ -104,8 +104,11 @@ redacted and listed in `SHA256SUMS.txt`), plus a local rerun of the offline chec
 
 The evidence run recorded 43 tests (EVD-002); three SSRF tests for the RFC 6598 range were added after it.
 
-On Windows, `2130706433` (127.0.0.1 written as an integer) does not resolve, so the demo shows it as
-"unresolvable host"; on the Linux server it resolves to loopback and is blocked as internal (A08 transcript).
+Legacy numeric hosts such as `2130706433`, `0x7f000001`, `0177.0.0.1` and `127.1` (all 127.0.0.1) are
+normalised by the guard itself with `inet_aton` before any DNS lookup, so they are blocked as internal on
+every OS. Before that change Windows did not resolve them and reported "unresolvable host", which is what
+the 2026-12-07 recording in `docs/demo/demo.svg` shows; the Linux server already blocked them as internal
+(A08 transcript).
 
 ## Why this exists
 

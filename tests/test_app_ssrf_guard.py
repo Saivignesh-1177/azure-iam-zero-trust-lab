@@ -39,3 +39,27 @@ def test_shared_address_space_is_rejected(url):
 def test_public_neighbours_of_shared_space_are_allowed():
     assert zt_app.ssrf_reject_reason("http://100.63.255.254/") == ""
     assert zt_app.ssrf_reject_reason("http://100.128.0.1/") == ""
+
+
+@pytest.mark.parametrize("url", [
+    "http://2130706433:40342/",                               # 127.0.0.1 as one decimal integer
+    "http://0x7f000001:40342/",                               # ... as one hex integer
+    "http://0x7f.1/",                                         # hex first octet, then the rest as one number
+    "http://0177.0.0.1/",                                     # leading zero means octal: 0177 = 127
+    "http://127.1/",                                          # short form: 127.0.0.1
+    "http://0xA9.0xFE.0xA9.0xFE/",                            # 169.254.169.254 (Azure IMDS) in hex octets
+    "http://025177524776/",                                   # 169.254.169.254 as one octal integer
+])
+def test_legacy_numeric_ipv4_forms_are_rejected_as_internal_on_every_os(url):
+    # The reason must not depend on the platform resolver (issue #20): Linux resolves these,
+    # Windows does not, so the guard normalises them itself before calling getaddrinfo.
+    assert "internal" in zt_app.ssrf_reject_reason(url), url
+
+
+def test_out_of_range_numeric_host_is_rejected():
+    assert zt_app.ssrf_reject_reason("http://4294967296/")   # 2**32 is not an IPv4 address
+
+
+def test_public_address_in_integer_form_is_not_called_internal():
+    # 93.184.215.14 as one integer; how it then resolves is up to the platform, but it is not internal.
+    assert "internal" not in zt_app.ssrf_reject_reason("http://1572394766/")
