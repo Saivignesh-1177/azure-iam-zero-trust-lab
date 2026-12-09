@@ -63,3 +63,75 @@ def test_out_of_range_numeric_host_is_rejected():
 def test_public_address_in_integer_form_is_not_called_internal():
     # 93.184.215.14 as one integer; how it then resolves is up to the platform, but it is not internal.
     assert "internal" not in zt_app.ssrf_reject_reason("http://1572394766/")
+
+
+# --- DNS rebinding (issue #21): the fetch must connect to the address that was vetted ---------
+
+PUBLIC = "93.184.215.14"
+
+
+def _rebinding_resolver(monkeypatch):
+    """First lookup answers with a public IP, every later one with loopback (0-TTL rebinding)."""
+    import socket
+    calls = []
+
+    def fake_getaddrinfo(host, port, *args, **kwargs):
+        calls.append(host)
+        ip = PUBLIC if len(calls) == 1 else "127.0.0.1"
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, port))]
+
+    monkeypatch.setattr(socket, "getaddrinfo", fake_getaddrinfo)
+    return calls
+
+
+def _recording_connect(monkeypatch):
+    import socket
+    connected = []
+
+    def fake_create_connection(address, *args, **kwargs):
+        connected.append(address)
+        raise ConnectionRefusedError("test: no real network")
+
+    monkeypatch.setattr(socket, "create_connection", fake_create_connection)
+    return connected
+
+
+@pytest.mark.parametrize("url,port", [("http://rebind.example/x?y=1", 80), ("https://rebind.example/", 443),
+                                      ("http://rebind.example:8080/", 8080)])
+def test_fetch_connects_to_the_vetted_address_not_a_second_lookup(monkeypatch, url, port):
+    lookups = _rebinding_resolver(monkeypatch)
+    connected = _recording_connect(monkeypatch)
+    code, body = zt_app.guarded_fetch(url)
+    assert lookups == ["rebind.example"]                   # resolved once, by the guard
+    assert connected == [(PUBLIC, port)]                    # and the fetch used that answer
+    assert all(host != "127.0.0.1" for host, _ in connected)
+    assert (code, body) == (502, {"error": "ConnectionRefusedError"})
+
+
+def test_blocked_target_never_connects(monkeypatch):
+    connected = _recording_connect(monkeypatch)
+    assert zt_app.guarded_fetch("http://127.0.0.1:40342/")[0] == 400
+    assert connected == []
+
+
+def test_https_keeps_sni_and_certificate_checks_on_the_hostname(monkeypatch):
+    import socket
+    sentinel = object()
+    monkeypatch.setattr(socket, "create_connection", lambda address, *a, **k: sentinel)
+    seen = {}
+
+    class FakeContext:
+        def wrap_socket(self, sock, server_hostname=None):
+            seen["sock"], seen["server_hostname"] = sock, server_hostname
+            return sock
+
+    conn = zt_app._PinnedHTTPSConnection("rebind.example", pinned_ip=PUBLIC, timeout=1)
+    conn._context = FakeContext()
+    conn.connect()
+    assert seen == {"sock": sentinel, "server_hostname": "rebind.example"}
+
+
+def test_plain_http_sends_the_original_host_header():
+    conn = zt_app._PinnedHTTPConnection("rebind.example", port=8080, pinned_ip=PUBLIC)
+    conn.putrequest("GET", "/")
+    assert b"Host: rebind.example:8080" in b"".join(conn._buffer)
