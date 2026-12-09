@@ -43,6 +43,9 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: az bicep install
       - run: pytest -v
+      # Re-runs the recorded README demo; exits non-zero if any SSRF payload is fetched.
+      - name: SSRF guard demo (8/8 payloads refused)
+        run: python scripts/ssrf_guard_demo.py
 
   checkov:
     name: IaC security scan (Checkov)
