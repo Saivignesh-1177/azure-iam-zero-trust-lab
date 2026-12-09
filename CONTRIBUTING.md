@@ -40,6 +40,17 @@ pip install checkov && checkov -d compiled --config-file .checkov.yaml
 - If you change `app/zt_app.py` or the demo commands, regenerate the recording:
   `python scripts/render_demo.py docs/demo/demo.json`.
 
+## Licensing of contributions and sign-off
+
+Contributions are accepted under the same licence as the repository (see [LICENSE](LICENSE)):
+what you send in is licensed out on the same terms (inbound = outbound).
+
+Every commit in a pull request opened from now on needs a `Signed-off-by` line, which certifies the
+[Developer Certificate of Origin 1.1](https://developercertificate.org/): you wrote the change, or
+otherwise have the right to submit it under the repository licence. Add it with `git commit -s`. To fix
+commits already pushed, run `git rebase --signoff origin/main` and force-push your branch. The `dco`
+check fails until every commit is signed off.
+
 ## Pull requests
 
 Keep them small and say what you ran. CI must be green. I review within a week or so.
