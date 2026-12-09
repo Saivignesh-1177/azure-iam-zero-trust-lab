@@ -248,4 +248,4 @@ DEPLOY_WORKLOAD=true ALERT_EMAIL=you@example.com ./scripts/01-deploy.sh   # depl
 
 Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and the issues labelled
 [good first issue](https://github.com/Saivignesh-1177/azure-iam-zero-trust-lab/labels/good%20first%20issue).
-Security reports go through [SECURITY.md](SECURITY.md). MIT licensed, see [LICENSE](LICENSE).
+Security reports go through [SECURITY.md](SECURITY.md). Apache-2.0 licensed, see [LICENSE](LICENSE). Code merged before 2026-12-09, including outside contributions, was released under the MIT License and stays available under it.
