@@ -15,6 +15,7 @@ Config (environment, non-secret): ZT_VAULT_NAME, ZT_SECRET_NAME, ZT_PORT, ZT_VUL
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -78,6 +79,18 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 NO_REDIRECTS = urllib.request.build_opener(_NoRedirect)
 
 
+# One to four dot-separated parts, each decimal, octal (leading 0) or hex (0x): the legacy IPv4
+# spellings that inet_aton accepts, such as 2130706433, 0x7f.1, 0177.0.0.1 and 127.1.
+_NUMERIC_HOST = re.compile(r"(?:0x[0-9a-f]*|[0-9]+)(?:\.(?:0x[0-9a-f]*|[0-9]+)){0,3}", re.IGNORECASE)
+
+
+def _internal_reason(ip) -> str:
+    # not is_global also covers 100.64.0.0/10 (RFC 6598 shared address space), which is_private misses
+    if not ip.is_global or ip.is_loopback or ip.is_private or ip.is_link_local or ip.is_reserved or ip.is_multicast:
+        return f"destination {ip} is internal"                  # kills localhost:40342, 169.254.169.254, 10/8, 100.64/10 ...
+    return ""
+
+
 def ssrf_reject_reason(url: str) -> str:
     """Return why a URL must not be fetched, or '' if it is safe (fix for F-005)."""
     import ipaddress
@@ -87,15 +100,23 @@ def ssrf_reject_reason(url: str) -> str:
         return f"scheme '{parts.scheme}' not allowed"          # kills file://, gopher://, ...
     if not parts.hostname:
         return "no host"
+    if _NUMERIC_HOST.fullmatch(parts.hostname):
+        # Normalise legacy numeric forms ourselves: whether getaddrinfo accepts them depends on the
+        # OS (Linux does, Windows does not), and the verdict must not (issue #20).
+        try:
+            reason = _internal_reason(ipaddress.IPv4Address(socket.inet_aton(parts.hostname)))
+        except OSError:
+            return "invalid numeric host"                       # e.g. 4294967296 or 1.2.3.256: not an IPv4 address
+        if reason:
+            return reason
     try:
         infos = socket.getaddrinfo(parts.hostname, parts.port or (443 if parts.scheme == "https" else 80))
     except socket.gaierror:
         return "unresolvable host"
     for info in infos:                                          # check what the name RESOLVES to
-        ip = ipaddress.ip_address(info[4][0])
-        # not is_global also covers 100.64.0.0/10 (RFC 6598 shared address space), which is_private misses
-        if not ip.is_global or ip.is_loopback or ip.is_private or ip.is_link_local or ip.is_reserved or ip.is_multicast:
-            return f"destination {ip} is internal"              # kills localhost:40342, 169.254.169.254, 10/8, 100.64/10 ...
+        reason = _internal_reason(ipaddress.ip_address(info[4][0]))
+        if reason:
+            return reason
     return ""
 
 
