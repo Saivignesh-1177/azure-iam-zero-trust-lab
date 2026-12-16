@@ -66,7 +66,7 @@ jobs:
       - run: pip install checkov
       - name: Scan compiled ARM (skips are justified in .checkov.yaml)
         run: checkov -d compiled --config-file .checkov.yaml -o cli -o sarif --output-file-path console,results
-      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
+      - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
         if: always()
         with:
           sarif_file: results          # directory: works whatever checkov names the file
