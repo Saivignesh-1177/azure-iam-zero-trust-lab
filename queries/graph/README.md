@@ -66,7 +66,7 @@ GET https://graph.microsoft.com/v1.0/applications?$filter=displayName eq 'gh-oid
 ```
 - **Permission:** `Application.Read.All`
 - **Good:** `"passwordCredentials": []` and `"keyCredentials": []` → secretless (OIDC only)
-- **Result 2026-10-28:** 0 passwords, 0 certificates
+- **Result 2026-10-28:** 0 passwords, 0 certificates (pass)
 - **Controls:** IA-5(7) · OWASP CICD-SEC-6
 
 ## Q6 — What exactly does the pipeline app trust? (federated credentials)
@@ -96,7 +96,7 @@ GET https://graph.microsoft.com/v1.0/servicePrincipals?$filter=displayName eq 'z
 - **Permission:** `Application.Read.All`
 - **Good:** `"servicePrincipalType": "ManagedIdentity"`, no password credentials
   (the Arc server's identity; repeat with `sc500-mi-<suffix>` for the cloud MI)
-- **Result 2026-10-28:** `zt-app-01` → ManagedIdentity, 0 passwords; `sc500-mi-…` → ManagedIdentity
+- **Result 2026-10-28:** `zt-app-01` → ManagedIdentity, 0 passwords; `sc500-mi-…` → ManagedIdentity (pass)
 - **Controls:** IA-9, IA-5(7)
 
 ---

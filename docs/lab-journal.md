@@ -58,7 +58,7 @@ Options I thought about:
 So: no public IP, NSG deny-all inbound, password login off, egress only to Key Vault + Storage.
 `run-command` needs a VM extension, so Checkov complains (CKV_AZURE_50) → RISK-03, justified.
 
-Caution: **Gotcha I designed around:** Azure is retiring "default outbound access" for new subnets. If the
+**Gotcha I designed around:** Azure is retiring "default outbound access" for new subnets. If the
 default flips under me, the VM loses its path to Key Vault and the probe just times out. I set
 `defaultOutboundAccess: true` explicitly and *then* lock egress down with the NSG, so the behaviour
 doesn't depend on the date I deploy.
@@ -126,8 +126,8 @@ Azure token. Deploy is `workflow_dispatch` + environment approval only. Tests en
 
 ### Status at end of day 1
 
-- build + lint clean · 31/31 tests · Checkov 20/0 · mutation check
-- ⬜ **Not deployed to Azure yet.** No evidence exists yet, and `evidence/README.md` says so.
+- Passed: build + lint clean · 31/31 tests · Checkov 20 passed, 0 failed · mutation check
+- Open: **Not deployed to Azure yet.** No evidence exists yet, and `evidence/README.md` says so.
 
 ---
 
@@ -174,7 +174,7 @@ no root, fail2ban, auditd, unattended-upgrades, `intern` has no sudo.
   not *drive* it.
 - Token dir `drwxr-x--- himds himds`. Only `ztapp` (the app's service account) was added to `himds`.
 
-Caution: First onboarding attempt died: `set: pipefail: invalid option name` → **CRLF line endings**.
+First onboarding attempt died: `set: pipefail: invalid option name` → **CRLF line endings**.
 Python on Windows had rewritten my files with `\r\n`; Git Bash tolerates that, real Linux doesn't.
 Converted everything to LF and added a test… which first passed when it shouldn't (I read the file with
 `read_text()`, which hides CRLF). Read bytes instead → drill caught it.
@@ -191,9 +191,9 @@ from the admin side → **same hash**. systemd sandbox score **1.7 OK** (most se
 |---|---|---|---|
 | A01 insider → Arc token | Permission denied | Permission denied | held |
 | A02 credential hunt | nothing found, environ unreadable | nothing found, environ unreadable | held |
-| A03 SSRF → HIMDS | 401, no token | 401, no token… **but `file://` read the challenge key** | Caution: **F-005** |
+| A03 SSRF → HIMDS | 401, no token | 401, no token… **but `file://` read the challenge key** | finding: **F-005** |
 | A04 root blast radius | 1 secret, rest 403 | 1 secret; decoy/list/write/delete/RG-read/Owner-grant/Graph all denied | held |
-| A05 token replay | works from same IP | **200 from my laptop**, decoy still 403 | Caution: RISK-08 (accepted) |
+| A05 token replay | works from same IP | **200 from my laptop**, decoy still 403 | accepted risk: RISK-08 |
 | A06 brute force | banned | password not offered; unknown keys refused; **banned my own laptop** | held |
 | A07 local privesc | denied + audited | no sudo; 6 `access_denied` audit records | held (after F-007 fix) |
 | A08 re-test F-005 | all internal targets blocked | 8/8 blocked incl. `2130706433` & `[::1]`; example.com allowed | fixed |
@@ -253,9 +253,9 @@ new hash on the next call without anyone touching it.
 | F-003 | 2026-10-28 | Seed ISO not attached; VM booted unconfigured | Medium | OVA already has the only IDE controller | Reuse existing controller | VM rebuilt |
 | F-004 | 2026-10-28 | Scripts failed on Linux (`pipefail` invalid) | Medium | CRLF written by Python on Windows | LF everywhere + byte-level test | drill caught |
 | F-005 | 2026-10-28 | SSRF reads Arc challenge key via `file://` | **High** (token still blocked by header check) | No scheme/host allow-list | Scheme allow-list, resolve-then-block internal IPs, no redirects | A08 8/8 blocked + 11 unit tests |
-| F-006 | 2026-10-28 | Probe expected 403 on ARM list | Low (test bug) | ARM filters list results | Count items; add Owner-escalation probe | |
+| F-006 | 2026-10-28 | Probe expected 403 on ARM list | Low (test bug) | ARM filters list results | Count items; add Owner-escalation probe | re-tested, pass |
 | F-007 | 2026-10-28 | Denied token access not audited | Medium | Watch rule can't see denied traversal; `ausearch` read stdin | CIS EACCES rule + `--input-logs` | 6 events |
-| F-008 | 2026-10-28 | Debug trace printed a bearer token | Medium (process) | `bash -x` | ERR trap prints line only; JWT redaction | |
+| F-008 | 2026-10-28 | Debug trace printed a bearer token | Medium (process) | `bash -x` | ERR trap prints line only; JWT redaction | re-tested, pass |
 | F-009 | 2026-10-28 | First GitHub CI run: Checkov + Gitleaks red | Low (no real leak) | SARIF file renamed by newer Checkov; Gitleaks flagged public role GUIDs + one CSV phrase | Upload `results/` dir; narrow `.gitleaks.toml` allow-list (2 public GUIDs); `.gitleaksignore` for 1 reviewed fingerprint; local leak drill still caught | CI 5/5 green |
 | F-010 | 2026-10-28 | MCSB says Arc server lacks SSH-key auth & baseline | Low (visibility, not exposure) | Guest Configuration disabled by monitor mode → 0 reports → AuditIfNotExists = NonCompliant | Accepted as RISK-09; on-box evidence compensates | verified 0 GC assignments + `passwordauthentication no` |
 | F-011 | 2026-10-28 | First OIDC deploy refused: `AADSTS700213` | Low (fail-closed) | GitHub now sends an **immutable-ID subject** (`repo:owner@<id>/repo@<id>:environment:lab`); credential trusted the legacy name-only form | Script reads `sub_claim_prefix` from GitHub's API; credential updated (stricter: survives renames, blocks re-created-repo takeover) | see deploy re-run |

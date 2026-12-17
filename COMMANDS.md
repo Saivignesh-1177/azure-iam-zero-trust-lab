@@ -4,7 +4,7 @@ The `scripts/` folder automates everything below. This file shows the **raw comm
 runs, in order, with the *why* — so you can type them by hand, understand them, and explain them in
 an interview. Commands are bash (Azure Cloud Shell or Git Bash). PowerShell differences are noted.
 
-> Each step is marked [free], [pennies] or [costs money if left running]
+> Each step is marked [free], [pennies] or [costs money]. Anything marked [costs money] bills until it is torn down.
 
 ---
 
