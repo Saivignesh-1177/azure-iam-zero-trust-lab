@@ -248,16 +248,16 @@ new hash on the next call without anyone touching it.
 
 | # | Date | Finding | Severity | Root cause | Fix | Re-tested |
 |---|---|---|---|---|---|---|
-| F-001 | 2026-10-28 | Purge protection not statically verifiable (CKV_AZURE_110/42) | Medium | Conditional expression | Hard-coded `true` | Checkov 20/0 |
+| F-001 | 2026-10-28 | Purge protection not statically verifiable (CKV_AZURE_110/42) | Medium | Conditional expression | Hard-coded `true` | pass: Checkov 20 passed, 0 failed |
 | F-002 | 2026-10-28 | Secret-scan regex missed `db_password` | Low | `\b` before underscore | Regex fixed | drill caught |
-| F-003 | 2026-10-28 | Seed ISO not attached; VM booted unconfigured | Medium | OVA already has the only IDE controller | Reuse existing controller | VM rebuilt |
+| F-003 | 2026-10-28 | Seed ISO not attached; VM booted unconfigured | Medium | OVA already has the only IDE controller | Reuse existing controller | pass: VM rebuilt |
 | F-004 | 2026-10-28 | Scripts failed on Linux (`pipefail` invalid) | Medium | CRLF written by Python on Windows | LF everywhere + byte-level test | drill caught |
 | F-005 | 2026-10-28 | SSRF reads Arc challenge key via `file://` | **High** (token still blocked by header check) | No scheme/host allow-list | Scheme allow-list, resolve-then-block internal IPs, no redirects | A08 8/8 blocked + 11 unit tests |
 | F-006 | 2026-10-28 | Probe expected 403 on ARM list | Low (test bug) | ARM filters list results | Count items; add Owner-escalation probe | re-tested, pass |
-| F-007 | 2026-10-28 | Denied token access not audited | Medium | Watch rule can't see denied traversal; `ausearch` read stdin | CIS EACCES rule + `--input-logs` | 6 events |
+| F-007 | 2026-10-28 | Denied token access not audited | Medium | Watch rule can't see denied traversal; `ausearch` read stdin | CIS EACCES rule + `--input-logs` | pass: 6 events |
 | F-008 | 2026-10-28 | Debug trace printed a bearer token | Medium (process) | `bash -x` | ERR trap prints line only; JWT redaction | re-tested, pass |
 | F-009 | 2026-10-28 | First GitHub CI run: Checkov + Gitleaks red | Low (no real leak) | SARIF file renamed by newer Checkov; Gitleaks flagged public role GUIDs + one CSV phrase | Upload `results/` dir; narrow `.gitleaks.toml` allow-list (2 public GUIDs); `.gitleaksignore` for 1 reviewed fingerprint; local leak drill still caught | CI 5/5 green |
 | F-010 | 2026-10-28 | MCSB says Arc server lacks SSH-key auth & baseline | Low (visibility, not exposure) | Guest Configuration disabled by monitor mode → 0 reports → AuditIfNotExists = NonCompliant | Accepted as RISK-09; on-box evidence compensates | verified 0 GC assignments + `passwordauthentication no` |
-| F-011 | 2026-10-28 | First OIDC deploy refused: `AADSTS700213` | Low (fail-closed) | GitHub now sends an **immutable-ID subject** (`repo:owner@<id>/repo@<id>:environment:lab`); credential trusted the legacy name-only form | Script reads `sub_claim_prefix` from GitHub's API; credential updated (stricter: survives renames, blocks re-created-repo takeover) | see deploy re-run |
+| F-011 | 2026-10-28 | First OIDC deploy refused: `AADSTS700213` | Low (fail-closed) | GitHub now sends an **immutable-ID subject** (`repo:owner@<id>/repo@<id>:environment:lab`); credential trusted the legacy name-only form | Script reads `sub_claim_prefix` from GitHub's API; credential updated (stricter: survives renames, blocks re-created-repo takeover) | pass: see deploy re-run |
 | F-012 | 2026-10-28 | Couldn't read security-defaults config via Graph | Low (evidence gap only) | Gmail-based tenant owner lands in consumer context in Graph Explorer; Graph PS 5.1 listener bug; CLI token lacks Policy.Read.All | Recorded MFA by **behaviour** (AADSTS50076 + MFA on every login); portal screenshot as optional backup; gotchas documented in `queries/graph/README.md` | EVD-011 PASS (behavioural) |
 | F-013 | | | | | | |
