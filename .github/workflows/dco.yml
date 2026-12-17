@@ -18,7 +18,14 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
+          OPENED: ${{ github.event.pull_request.created_at }}
+          # Sign-off became a rule on this date; pull requests opened earlier are not held to it.
+          RULE_START: "2026-12-09T08:00:00Z"
         run: |
+          if [[ "$OPENED" < "$RULE_START" ]]; then
+            echo "Opened $OPENED, before the sign-off rule started ($RULE_START): not required."
+            exit 0
+          fi
           missing=0
           for c in $(git rev-list --no-merges "$BASE..$HEAD"); do
             if ! git log -1 --format=%B "$c" | grep -qE '^Signed-off-by: .+ <.+>$'; then
