@@ -22,8 +22,8 @@ flowchart TB
       end
 
       subgraph KVB["Key Vault sc500kv&lt;suffix&gt; · RBAC mode · soft delete + purge protection<br/>Firewall: default Deny · bypass None · allow: admin IP + workload subnet"]
-        S1["🔑 app-db-password<br/>exp 90d"]
-        S2["🔒 unrelated-team-secret<br/>(decoy)"]
+        S1["app-db-password<br/>exp 90d"]
+        S2["unrelated-team-secret<br/>(decoy)"]
       end
 
       LAW["Log Analytics workspace<br/>30-day retention · 0.15 GB/day cap"]
@@ -33,7 +33,7 @@ flowchart TB
     ACT["Subscription Activity Log"]
   end
 
-  ADMIN["👤 Lab admin<br/>Entra ID + MFA"]
+  ADMIN["Lab admin<br/>Entra ID + MFA"]
   GH["GitHub Actions<br/>OIDC · environment: lab"]
 
   VM -- "attached identity" --- MI
