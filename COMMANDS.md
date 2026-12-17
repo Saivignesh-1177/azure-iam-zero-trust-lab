@@ -4,7 +4,7 @@ The `scripts/` folder automates everything below. This file shows the **raw comm
 runs, in order, with the *why* — so you can type them by hand, understand them, and explain them in
 an interview. Commands are bash (Azure Cloud Shell or Git Bash). PowerShell differences are noted.
 
-> 🟢 = free · 🟡 = pennies · 🔴 = costs money if left running
+> Each step is marked [free], [pennies] or [costs money if left running]
 
 ---
 
@@ -46,7 +46,7 @@ az login                                       # browser + MFA (security default
 az account show -o table                       # confirm the right subscription
 az account set --subscription "<name-or-id>"   # if you have more than one
 
-# Register resource providers 🟢 (once per subscription)
+# Register resource providers [free] (once per subscription)
 for ns in Microsoft.KeyVault Microsoft.ManagedIdentity Microsoft.OperationalInsights Microsoft.Insights \
           Microsoft.Network Microsoft.Compute Microsoft.PolicyInsights Microsoft.Security; do
   az provider register -n $ns; done
@@ -55,7 +55,7 @@ az provider show -n Microsoft.KeyVault --query registrationState
 # Let az auto-install extensions it needs (log-analytics query, etc.)
 az config set extension.use_dynamic_install=yes_without_prompt
 
-# Budget: email at 50% actual / 100% forecast of $5  🟢
+# Budget: email at 50% actual / 100% forecast of $5  [free]
 BUDGET_EMAIL=you@example.com ./scripts/00-prereqs.sh
 ```
 
@@ -64,7 +64,7 @@ defaults** → screenshot showing *Enabled*.
 
 ---
 
-## 3. Validate locally — before anything touches Azure 🟢
+## 3. Validate locally — before anything touches Azure [free]
 
 ```bash
 # Compile Bicep -> ARM. bicepconfig.json turns security lint rules into errors.
@@ -96,10 +96,10 @@ cp /tmp/main.bak infra/main.bicep && pytest -q                  # back to green
 ## 4. Deploy  → `scripts/01-deploy.sh`
 
 ```bash
-# Baseline only (identity + vault + logging) 🟢
+# Baseline only (identity + vault + logging) [free]
 ./scripts/01-deploy.sh
 
-# Full lab: + probe VM 🔴(free on a free account) + email alerts 🟢
+# Full lab: + probe VM [costs money] (free on a free account) + email alerts [free]
 DEPLOY_WORKLOAD=true ALERT_EMAIL=you@example.com ./scripts/01-deploy.sh
 ```
 
@@ -127,7 +127,7 @@ WS_ID=$(az deployment group show -g $RG -n zt-main --query properties.outputs.wo
 az deployment sub create -l $LOCATION -n sc500-activity-log -f infra/activity-log.bicep -p workspaceId=$WS_ID
 ```
 
-> ⏱ RBAC changes take up to ~5–10 minutes to propagate. If the next step says 403 for *you*, wait.
+> Timing: RBAC changes take up to ~5–10 minutes to propagate. If the next step says 403 for *you*, wait.
 
 ---
 
@@ -242,7 +242,7 @@ az role assignment delete --assignee $ADMIN_OID --role Reader -g $RG
 
 ---
 
-## 9. Compliance: Azure Policy + Defender for Cloud → `scripts/03-policy.sh` 🟢
+## 9. Compliance: Azure Policy + Defender for Cloud → `scripts/03-policy.sh` [free]
 
 ```bash
 ./scripts/03-policy.sh assign          # assigns 10 built-in audit policies to the RG

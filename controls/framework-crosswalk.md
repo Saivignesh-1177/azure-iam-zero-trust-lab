@@ -79,15 +79,15 @@ same implementation to the other frameworks recruiters and auditors ask about, s
 
 | CIS recommendation (Key Vault / IAM / logging sections) | Status |
 |---|---|
-| Ensure the Key Vault is recoverable (soft delete + purge protection) | ✅ |
-| Enable Role Based Access Control for Azure Key Vault | ✅ |
-| Ensure that the expiration date is set for all secrets | ✅ |
-| Ensure that logging for Azure Key Vault is enabled | ✅ |
-| Ensure Private Endpoints are used for Azure Key Vault | ❌ RISK-01 (cost) |
-| Ensure a Diagnostic Setting exists for the subscription Activity Log | ✅ |
-| Ensure activity log alerts exist for role/security-relevant operations | ✅ (RBAC, vault, diagnostic settings) |
-| Ensure security defaults / MFA are enabled | ✅ manual evidence EVD-011 |
-| Ensure no custom subscription Owner roles are created | ✅ (no custom roles; audited by policy) |
+| Ensure the Key Vault is recoverable (soft delete + purge protection) | Yes |
+| Enable Role Based Access Control for Azure Key Vault | Yes |
+| Ensure that the expiration date is set for all secrets | Yes |
+| Ensure that logging for Azure Key Vault is enabled | Yes |
+| Ensure Private Endpoints are used for Azure Key Vault | No: RISK-01 (cost) |
+| Ensure a Diagnostic Setting exists for the subscription Activity Log | Yes |
+| Ensure activity log alerts exist for role/security-relevant operations | Yes (RBAC, vault, diagnostic settings) |
+| Ensure security defaults / MFA are enabled | Yes: manual evidence EVD-011 |
+| Ensure no custom subscription Owner roles are created | Yes (no custom roles; audited by policy) |
 
 ## 5. MITRE ATT&CK (Cloud / IaaS / Entra ID)
 
